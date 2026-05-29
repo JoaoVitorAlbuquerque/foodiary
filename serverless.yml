@@ -1,0 +1,23 @@
+org: joaopadev
+service: foodiary-api
+
+provider:
+  name: aws
+  region: us-east-1
+  runtime: nodejs24.x
+  memorySize: 128
+
+package:
+  individually: true
+
+build:
+  esbuild:
+    configFile: ./esbuild.config.mjs
+
+functions:
+  hello:
+    handler: src/main/functions/hello.handler
+    events:
+      - httpApi:
+          path: /hello/{id}
+          method: POST
