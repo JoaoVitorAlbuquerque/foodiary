@@ -1,7 +1,7 @@
 import { Controller } from "@application/contracts/Controller";
+import { SignUpUseCase } from "@application/useCases/auth/SignUpUseCase";
 import { Injectable } from "@kernel/decorators/Injectable";
 import { Schema } from "@kernel/decorators/Schema";
-import { SignUpUseCase } from "src/useCases/auth/SignUpUseCase";
 import { SignUpBody, signUpSchema } from "./schemas/SignUpSchema";
 
 @Injectable()
