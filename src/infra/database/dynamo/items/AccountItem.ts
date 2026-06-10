@@ -33,7 +33,7 @@ export class AccountItem {
     return new Account({
       id: accountItem.id,
       email: accountItem.email,
-      externalId: accountItem.externalId,
+      externalId: accountItem.externalId as string,
       createdAt: new Date(accountItem.createdAt),
     });
   }
@@ -66,7 +66,7 @@ export namespace AccountItem {
   export type Attributes = {
     id: string;
     email: string;
-    externalId: string;
+    externalId: string | undefined;
     createdAt: string;
   };
 
