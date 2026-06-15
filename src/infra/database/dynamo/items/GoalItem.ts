@@ -2,7 +2,7 @@ import { Goal } from "@application/entities/Goal";
 import { AccountItem } from "./AccountItem";
 
 export class GoalItem {
-  private readonly type = "Goal";
+  static readonly type = "Goal";
 
   private readonly Keys: GoalItem.Keys;
 
@@ -17,7 +17,7 @@ export class GoalItem {
     return {
       ...this.Keys,
       ...this.attrs,
-      type: this.type,
+      type: GoalItem.type,
     };
   }
 

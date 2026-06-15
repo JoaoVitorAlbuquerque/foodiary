@@ -2,7 +2,7 @@ import { Profile } from "@application/entities/Profile";
 import { AccountItem } from "./AccountItem";
 
 export class ProfileItem {
-  private readonly type = "Profile";
+  static readonly type = "Profile";
 
   private readonly Keys: ProfileItem.Keys;
 
@@ -17,7 +17,7 @@ export class ProfileItem {
     return {
       ...this.Keys,
       ...this.attrs,
-      type: this.type,
+      type: ProfileItem.type,
     };
   }
 

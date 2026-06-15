@@ -1,7 +1,7 @@
 import { Account } from "@application/entities/Account";
 
 export class AccountItem {
-  private readonly type = "Account";
+  static readonly type = "Account";
 
   private readonly Keys: AccountItem.Keys;
 
@@ -18,7 +18,7 @@ export class AccountItem {
     return {
       ...this.Keys,
       ...this.attrs,
-      type: this.type,
+      type: AccountItem.type,
     };
   }
 
