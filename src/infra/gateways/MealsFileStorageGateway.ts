@@ -27,9 +27,8 @@ export class MealsFileStorageGateway {
 
   async createPOST({
     mealId,
-    // accountId,
     file,
-    // accountId,
+    accountId,
   }: MealsFileStorageGateway.CreatePOSTParams): Promise<MealsFileStorageGateway.CreatePOSTResult> {
     const bucket = this.config.storage.mealsBucket;
     const contentType =
@@ -47,7 +46,7 @@ export class MealsFileStorageGateway {
       ],
       Fields: {
         "x-amz-meta-mealid": mealId,
-        // "x-amz-meta-accountid": accountId,
+        "x-amz-meta-accountid": accountId,
       },
     });
 
@@ -73,7 +72,7 @@ export namespace MealsFileStorageGateway {
 
   export type CreatePOSTParams = {
     mealId: string;
-    // accountId: string;
+    accountId: string;
     file: {
       key: string;
       size: number;
