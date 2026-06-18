@@ -1,11 +1,12 @@
 import OpenAI, { toFile } from "openai";
 import { zodResponseFormat } from "openai/helpers/zod";
+import { ChatCompletionContentPart } from "openai/resources";
+import z from "zod";
 
 import { Meal } from "@application/entities/Meal";
 import { MealsFileStorageGateway } from "@infra/gateways/MealsFileStorageGateway";
 import { Injectable } from "@kernel/decorators/Injectable";
 import { downloadFileFromURL } from "src/utils/downloadFileFromURL";
-import z from "zod";
 import { getImagePrompt } from "../prompts/getImagePrompt";
 import { getTextPrompt } from "../prompts/getTextPrompt";
 
@@ -38,69 +39,50 @@ export class MealsAIGateway {
     );
 
     if (meal.inputType === Meal.InputType.PICTURE) {
-      const response = await this.client.chat.completions.create({
-        model: "gpt-4.1-mini",
-        response_format: zodResponseFormat(mealSchema, "meal"),
-        messages: [
+      return this.callAI({
+        mealId: meal.id,
+        systemPrompt: getImagePrompt(),
+        userMessageParts: [
           {
-            role: "system",
-            content: getImagePrompt(),
+            type: "image_url",
+            image_url: {
+              url: mealFileURL,
+              detail: "high",
+            },
           },
           {
-            role: "user",
-            content: [
-              {
-                type: "image_url",
-                image_url: {
-                  url: mealFileURL,
-                  detail: "high",
-                },
-              },
-              {
-                type: "text",
-                text: `Meal date: ${meal.createdAt}`,
-              },
-            ],
+            type: "text",
+            text: `Meal date: ${meal.createdAt}`,
           },
         ],
       });
-
-      const json = response.choices[0]?.message.content;
-
-      if (!json) {
-        console.error("OpenAI response:", JSON.stringify(response, null, 2));
-        throw new Error(`Failed processing meal "${meal.id}"`);
-      }
-
-      const { success, data, error } = mealSchema.safeParse(JSON.parse(json));
-
-      if (!success) {
-        console.log("Zod error:", JSON.stringify(error.issues));
-        console.error("OpenAI response:", JSON.stringify(response, null, 2));
-        throw new Error(`Failed processing meal "${meal.id}"`);
-      }
-
-      return data;
     }
 
-    const audioFile = await downloadFileFromURL(mealFileURL);
+    const transcription = await this.transcribe(mealFileURL);
 
-    const { text } = await this.client.audio.transcriptions.create({
-      model: "gpt-4o-mini-transcribe",
-      file: await toFile(audioFile, "audio.m4a", { type: "audio.m4a" }),
+    return this.callAI({
+      mealId: meal.id,
+      systemPrompt: getTextPrompt(),
+      userMessageParts: `Meal date: ${meal.createdAt}\n\nMeal: ${transcription}`,
     });
+  }
 
+  private async callAI({
+    mealId,
+    systemPrompt,
+    userMessageParts,
+  }: MealsAIGateway.CallAIParams): Promise<MealsAIGateway.ProcessMealResult> {
     const response = await this.client.chat.completions.create({
       model: "gpt-4.1-mini",
       response_format: zodResponseFormat(mealSchema, "meal"),
       messages: [
         {
           role: "system",
-          content: getTextPrompt(),
+          content: systemPrompt,
         },
         {
           role: "user",
-          content: `Meal date: ${meal.createdAt}\n\nMeal: ${text}`,
+          content: userMessageParts,
         },
       ],
     });
@@ -109,7 +91,7 @@ export class MealsAIGateway {
 
     if (!json) {
       console.error("OpenAI response:", JSON.stringify(response, null, 2));
-      throw new Error(`Failed processing meal "${meal.id}"`);
+      throw new Error(`Failed processing meal "${mealId}"`);
     }
 
     const { success, data, error } = mealSchema.safeParse(JSON.parse(json));
@@ -117,10 +99,21 @@ export class MealsAIGateway {
     if (!success) {
       console.log("Zod error:", JSON.stringify(error.issues));
       console.error("OpenAI response:", JSON.stringify(response, null, 2));
-      throw new Error(`Failed processing meal "${meal.id}"`);
+      throw new Error(`Failed processing meal "${mealId}"`);
     }
 
     return data;
+  }
+
+  private async transcribe(audioFileURL: string) {
+    const audioFile = await downloadFileFromURL(audioFileURL);
+
+    const { text } = await this.client.audio.transcriptions.create({
+      model: "gpt-4o-mini-transcribe",
+      file: await toFile(audioFile, "audio.m4a", { type: "audio/m4a" }),
+    });
+
+    return text;
   }
 }
 
@@ -129,5 +122,11 @@ export namespace MealsAIGateway {
     name: string;
     icon: string;
     foods: Meal.Food[];
+  };
+
+  export type CallAIParams = {
+    mealId: string;
+    systemPrompt: string;
+    userMessageParts: string | ChatCompletionContentPart[];
   };
 }
