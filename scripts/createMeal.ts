@@ -112,6 +112,6 @@ async function uploadFile(
   }
 }
 
-uploadFile(path.resolve(__dirname, "assets", "prf.jpg"), "image/jpeg").catch(
+uploadFile(path.resolve(__dirname, "assets", "audio.m4a"), "audio/m4a").catch(
   () => process.exit(1),
 );
