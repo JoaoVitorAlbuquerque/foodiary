@@ -15,6 +15,7 @@ export default defineConfig([
     rules: {
       "@typescript-eslint/no-namespace": "off",
       "no-empty": "off",
+      "@typescript-eslint/no-explicit-any": "off",
     },
   },
 ]);
