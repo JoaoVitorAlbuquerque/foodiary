@@ -39,7 +39,7 @@ export namespace GetMeController {
       gender: Profile.Gender;
       height: number;
       weight: number;
-      // goal: Profile.Goal;
+      goal: Profile.Goal;
     };
     goal: {
       calories: number;
